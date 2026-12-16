@@ -64,6 +64,8 @@ class LibtorrentRasterbarAT2013 < Formula
     system "./test", test_fixtures("test.mp3"), "-o", "test.torrent"
     assert_path_exists testpath/"test.torrent"
 
+    # keg_only, so the bindings are not on the linked Homebrew Python path.
+    ENV.prepend_path "PYTHONPATH", prefix/Language::Python.site_packages("python3.14")
     system "python3.14", "-c", "import libtorrent"
   end
 end
