@@ -18,12 +18,14 @@ class LibtorrentRasterbarAT2013 < Formula
   depends_on "boost"
   depends_on "boost-python3"
   depends_on "openssl@3"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   def install
+    python315 = formula_opt_bin("python@3.15")/"python3.15"
+
     # Work around Homebrew's prefix scheme, which makes Python's reported
     # site-packages path absolute and outside the keg.
-    site_packages = prefix/Language::Python.site_packages("python3.14")
+    site_packages = prefix/Language::Python.site_packages(python315)
     inreplace "bindings/python/CMakeLists.txt", "${_PYTHON3_SITE_ARCH}", site_packages
 
     args = %W[
@@ -32,6 +34,8 @@ class LibtorrentRasterbarAT2013 < Formula
       -Dpython-bindings=ON
       -Dpython-egg-info=ON
       -DCMAKE_INSTALL_RPATH=#{lib}
+      -DPython3_EXECUTABLE=#{python315}
+      -DPython3_FIND_STRATEGY=LOCATION
     ]
 
     system "cmake", "-S", ".", "-B", "build", *std_cmake_args, *args
@@ -65,7 +69,7 @@ class LibtorrentRasterbarAT2013 < Formula
     assert_path_exists testpath/"test.torrent"
 
     # keg_only, so the bindings are not on the linked Homebrew Python path.
-    ENV.prepend_path "PYTHONPATH", prefix/Language::Python.site_packages("python3.14")
-    system "python3.14", "-c", "import libtorrent"
+    ENV.prepend_path "PYTHONPATH", prefix/Language::Python.site_packages("python3.15")
+    system "python3.15", "-c", "import libtorrent"
   end
 end

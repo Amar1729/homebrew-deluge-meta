@@ -6,7 +6,7 @@ class DelugeMeta < Formula
   url "https://files.pythonhosted.org/packages/d5/d7/b655ee66d208002564c35179b49b0cc9f22916a309785dec2676c85d7c05/deluge-2.2.0.tar.gz"
   sha256 "f0fc64e052334ef294ca3951975dd926f129d62813f6c909bb523d914abe6537"
   license "GPL-3.0-only"
-  revision 5
+  revision 6
 
   depends_on "rust" => :build
   depends_on "adwaita-icon-theme"
@@ -22,7 +22,7 @@ class DelugeMeta < Formula
   depends_on "openssl@3"
   depends_on "pycparser"
   depends_on "pygobject3"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   uses_from_macos "libffi"
   uses_from_macos "zlib"
@@ -153,7 +153,14 @@ class DelugeMeta < Formula
   patch :DATA
 
   def install
-    virtualenv_install_with_resources using: "python@3.14"
+    virtualenv_install_with_resources using: "python@3.15"
+
+    # keg-only libtorrent bindings are not on the linked Homebrew Python path.
+    # specify .pth in the venv site-packages.
+    lt = Formula["amar1729/deluge-meta/libtorrent-rasterbar@2.0.13"]
+    venv_site = libexec/Language::Python.site_packages("python3.15")
+    lt_site = lt.opt_prefix/Language::Python.site_packages("python3.15")
+    (venv_site/"libtorrent-rasterbar.pth").write "#{lt_site}\n"
 
     # ensure GSETTINGS_SCHEMA_DIR is properly determined
     rm bin/"deluge-gtk"
